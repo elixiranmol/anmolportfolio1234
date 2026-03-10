@@ -13,7 +13,7 @@ export const ScrollHint = () => {
   // Show 'Scroll' for Hero and work portals, 'Pan' for Projects portal.
   useEffect(() => {
     if (!portal) {
-      if (scrollProgress === 0) {
+      if (scrollProgress === 0 || scrollProgress > 0.9) {
         setHintText('SCROLL');
         setShowScrollHint(true);
       } else {

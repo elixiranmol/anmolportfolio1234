@@ -49,12 +49,24 @@ const GridTile = (props: GridTileProps) => {
   }, []);
 
   useFrame(() => {
-    const d = data.range(0.95, 0.05);
+    const d = data.range(0.76, 0.04);
     if (isMobile && titleRef.current) {
       /* eslint-disable  @typescript-eslint/no-explicit-any */
       (titleRef.current as any).fillOpacity = d;
     }
   });
+
+  useEffect(() => {
+    const handleOpenPortal = (e: Event) => {
+      const customEvent = e as CustomEvent;
+      if (customEvent.detail === id && !isActive) {
+        // Mock the event object perfectly and trigger portal
+        portalInto({ stopPropagation: () => {} } as React.MouseEvent);
+      }
+    };
+    window.addEventListener('open-portal', handleOpenPortal);
+    return () => window.removeEventListener('open-portal', handleOpenPortal);
+  }, [isActive]);
 
   const handleEscape = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {

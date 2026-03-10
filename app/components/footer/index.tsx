@@ -89,7 +89,7 @@ const Footer = () => {
   const data = useScroll();
 
   useFrame(() => {
-    const d = data.range(0.8, 0.2);
+    const d = data.range(0.64, 0.16);
     if (groupRef.current) {
       groupRef.current.visible = d > 0;
     }

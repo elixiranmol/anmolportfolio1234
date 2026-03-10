@@ -39,7 +39,13 @@ const ProjectTile = ({ project, index, position, rotation, activeId, onClick }: 
     if (!projectRef.current) return;
     hoverAnimRef.current?.kill();
 
-    const [mesh, title, dateGroup, textBox, button] = projectRef.current.children;
+    const children = projectRef.current.children;
+    const mesh = children[0];
+    const title = children[1];
+    const dateGroup = children[2];
+    const textBox = children[3];
+    // Remaining children are the link buttons
+    const buttons = Array.from(children).slice(4);
 
     hoverAnimRef.current = gsap.timeline();
     hoverAnimRef.current
@@ -50,20 +56,19 @@ const ProjectTile = ({ project, index, position, rotation, activeId, onClick }: 
         y: hovered ? 1.3 : 1,
         z: hovered ? 1.3 : 1,
       }, 0)
-      .to(title.position, { y: hovered ? 0.7 : -0.8 }, 0)
-      .to(textBox.position, { y: hovered ? 0.7 : 0 }, 0)
-      // .to(textBox.scale, { y: hovered ? 1 : 0, x: hovered ? 1 : 0 }, 0)
+      .to(title.position, { y: hovered ? 0.5 : -0.8 }, 0)
+      .to(textBox.position, { y: hovered ? 0.5 : 0 }, 0)
       .to(textBox, { fillOpacity: hovered ? 1 : 0, duration: 0.4 }, 0)
       .to(dateGroup.position, { y: hovered ? 2.6 : 1.4 }, 0)
       .to(mesh.scale, { y: hovered ? 2 : 1 }, 0)
       .to((mesh as THREE.Mesh).material, { opacity: hovered ? 0.95 : 0.3 }, 0)
       .to(mesh.position, { y: hovered ? 1 : 0 }, 0);
 
-    if (project.url) {
-      hoverAnimRef.current
+    buttons.forEach((button) => {
+      hoverAnimRef.current!
         .to(button.scale, { y: hovered ? 1 : 0, x: hovered ? 1 : 0 }, 0)
         .to(button.position, { z: hovered ? 0.3 : -1 }, 0);
-    }
+    });
   }, [hovered]);
 
   useEffect(() => {
@@ -82,13 +87,12 @@ const ProjectTile = ({ project, index, position, rotation, activeId, onClick }: 
     }
   }, [isProjectSectionActive]);
 
-  const handleClick = (e: ThreeEvent<MouseEvent>) => {
+  const handleLinkClick = (e: ThreeEvent<MouseEvent>, url: string) => {
     e.stopPropagation();
-    if (!project.url) return;
     const button = e.eventObject;
     gsap.to(button.position, { z: 0, duration: 0.1 })
       .then(() => gsap.to(button.position, { z: 0.3, duration: 0.3 }));
-    setTimeout(() => window.open(project.url, '_blank'), 50);
+    setTimeout(() => window.open(url, '_blank'), 50);
   };
 
   return (
@@ -110,8 +114,8 @@ const ProjectTile = ({ project, index, position, rotation, activeId, onClick }: 
           position={[-1.9, -0.8, 0.101]}
           anchorX="left"
           anchorY="bottom"
-          maxWidth={4}
-          fontSize={0.8}>
+          maxWidth={3.8}
+          fontSize={0.55}>
           {project.title}
         </Text>
         <group position={[-1.25, 1.4, 0.01]}>
@@ -135,27 +139,35 @@ const ProjectTile = ({ project, index, position, rotation, activeId, onClick }: 
           fontSize={0.2}>
           {project.subtext}
         </Text>
-        {project.url && (
-          <group
-            position={[1.3, -0.6, -1]}
-            scale={[0, 0, 1]}
-            onClick={handleClick}
-            onPointerOver={() => document.body.style.cursor = 'pointer'}
-            onPointerOut={() => document.body.style.cursor = 'auto'}>
-            <mesh>
-              <boxGeometry args={[1.1, 0.4, 0.2]} />
-              <meshBasicMaterial color="#222" />
-              <Edges color="white" lineWidth={1} />
-            </mesh>
-            <Text
-              {...subtitleProps}
-              color="white"
-              position={[-0.4, 0.15, 0.2]}
-              fontSize={0.25}>
-              VIEW ↗
-            </Text>
-          </group>
-        )}
+        {(project.urls || []).map((link, i) => {
+          const totalLinks = (project.urls || []).length;
+          const buttonWidth = 1.3;
+          const gap = 0.15;
+          const totalWidth = totalLinks * buttonWidth + (totalLinks - 1) * gap;
+          const xOffset = -totalWidth / 2 + buttonWidth / 2 + i * (buttonWidth + gap);
+          return (
+            <group
+              key={i}
+              position={[xOffset, -0.6, -1]}
+              scale={[0, 0, 1]}
+              onClick={(e) => handleLinkClick(e, link.url)}
+              onPointerOver={() => document.body.style.cursor = 'pointer'}
+              onPointerOut={() => document.body.style.cursor = 'auto'}>
+              <mesh>
+                <boxGeometry args={[buttonWidth, 0.4, 0.2]} />
+                <meshBasicMaterial color="#222" />
+                <Edges color="white" lineWidth={1} />
+              </mesh>
+              <Text
+                {...subtitleProps}
+                color="white"
+                position={[-buttonWidth / 2 + 0.1, 0.15, 0.2]}
+                fontSize={0.2}>
+                {link.text.toUpperCase()} ↗
+              </Text>
+            </group>
+          );
+        })}
       </group>
     </group>
   );

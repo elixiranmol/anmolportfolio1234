@@ -21,8 +21,8 @@ const Experience = () => {
   };
 
   useFrame((sate, delta) => {
-    const d = data.range(0.8, 0.2);
-    const e = data.range(0.7, 0.2);
+    const d = data.range(0.64, 0.16);
+    const e = data.range(0.56, 0.16);
 
     if (groupRef.current && !isActive) {
       groupRef.current.position.y = d > 0 ? -1 : -30;
